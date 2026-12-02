@@ -1,0 +1,71 @@
+---
+// A paginated list of posts (blog index, category and tag archives).
+import Layout from "@layouts/Layout.astro";
+import Pagination from "@components/Astro/Pagination.astro";
+import Heading from "@components/Astro/Heading.astro";
+import Tag from "@components/Astro/utils/Tag.astro";
+import type { PostEntry } from "@utils/wp";
+
+interface Props {
+  posts: PostEntry[];
+  page?: {
+    currentPage: number;
+    lastPage: number;
+    url: { prev?: string; next?: string };
+  };
+  title: string;
+  subtitle?: string;
+  description?: string;
+}
+
+const { posts, page, title, subtitle, description = title } = Astro.props;
+const fmt = (d?: Date) =>
+  d ? d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }) : "";
+---
+
+<Layout title={title} description={description}>
+  {subtitle && <Heading text={subtitle} showHeadingBackground />}
+  <section class="md:max-w-3xl md:mx-auto mt-0">
+    {!posts.length && <p class="text-theme-primary">No posts found.</p>}
+    {
+      posts.map((post) => (
+        <article class="mb-10">
+          <a href={post.data.permalink} class="no-underline flex flex-row items-center mb-2 group">
+            {post.data.cover && (
+              <div class="w-[4.5rem] h-[4.5rem] mr-4 mb-2 flex-shrink-0">
+                <img
+                  src={post.data.cover}
+                  alt=""
+                  width="128"
+                  height="128"
+                  class="object-cover w-full h-full border border-theme-accent group-hover:rotate-6 transition-transform duration-500 m-0 rounded-theme"
+                  loading="lazy"
+                />
+              </div>
+            )}
+            <h2>{post.data.title}</h2>
+          </a>
+          <p class="text-theme-primary font-mono text-sm mb-2">{fmt(post.data.pubDatetime)}</p>
+          <div class="flex flex-wrap mt-0 mb-3">
+            {post.data.tags.map((tag) => (
+              <Tag tag={tag} size="sm" />
+            ))}
+          </div>
+          <p class="text-lg mb-2">
+            {post.data.description}{" "}
+            <a href={post.data.permalink} class="text-theme-primary pl-2">
+              Read more…
+            </a>
+          </p>
+        </article>
+      ))
+    }
+  </section>
+  {
+    page && page.lastPage > 1 && (
+      <div class="flex justify-center">
+        <Pagination page={page} />
+      </div>
+    )
+  }
+</Layout>

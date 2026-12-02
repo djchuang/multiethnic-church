@@ -1,0 +1,32 @@
+---
+// Home page: the WordPress front page content, then the latest articles.
+import { getEntry, render } from "astro:content";
+import Layout from "@layouts/Layout.astro";
+import Heading from "@components/Astro/Heading.astro";
+import { SITE } from "@config";
+import { getPosts } from "@utils/wp";
+
+const front = await getEntry("pages", "index");
+const { Content } = front ? await render(front) : { Content: null };
+const latest = (await getPosts()).slice(0, 6);
+---
+
+<Layout title={SITE.title} description={SITE.description ?? undefined}>
+  <p class="text-center text-xl -mt-2 mb-10 text-theme-primary">{SITE.description}</p>
+  <section class="prose wp-content mx-auto">
+    {Content && <Content />}
+  </section>
+  <section class="md:max-w-3xl md:mx-auto mt-16">
+    <Heading text="Latest Articles" />
+    <ul class="list-none pl-0">
+      {
+        latest.map((p) => (
+          <li class="mb-4">
+            <a href={p.data.permalink} class="text-xl">{p.data.title}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <p><a href="/blog/" class="text-theme-primary">All articles →</a></p>
+  </section>
+</Layout>

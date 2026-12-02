@@ -1,0 +1,18 @@
+---
+import Posts from "@layouts/Posts.astro";
+import { getPosts, wpPage, pageNumbers, tagName } from "@utils/wp";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const slugs = [...new Set(posts.flatMap((p) => p.data.tags))];
+  return slugs.flatMap((tag) =>
+    pageNumbers(posts.filter((p) => p.data.tags.includes(tag)).length).map((n) => ({ params: { tag, n: String(n) } }))
+  );
+}
+const { tag, n } = Astro.params;
+const posts = (await getPosts()).filter((p) => p.data.tags.includes(tag));
+const page = wpPage(posts, `/tag/${tag}/`, Number(n));
+const name = tagName(tag);
+---
+
+<Posts posts={page.data} page={page} title={`${name} – Page ${n}`} subtitle={name} />

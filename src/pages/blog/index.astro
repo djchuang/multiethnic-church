@@ -1,0 +1,7 @@
+---
+import Posts from "@layouts/Posts.astro";
+import { getPosts, wpPage } from "@utils/wp";
+const page = wpPage(await getPosts(), "/blog/", 1);
+---
+
+<Posts posts={page.data} page={page} title="All Articles" subtitle="All Articles" />

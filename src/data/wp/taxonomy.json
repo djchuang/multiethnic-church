@@ -1,0 +1,33 @@
+{
+  "categories": {
+    "articles": "Articles",
+    "faqs": "FAQs",
+    "feature": "Featured",
+    "posts": "Posts",
+    "talks": "Talks"
+  },
+  "tags": {
+    "canada": "canada",
+    "church": "church",
+    "cultures": "cultures",
+    "diversity": "diversity",
+    "facilities": "facilities",
+    "hispanics": "hispanics",
+    "injustice": "injustice",
+    "interview": "interview",
+    "languages": "languages",
+    "multicultural": "multicultural",
+    "multiethnic": "multiethnic",
+    "music": "music",
+    "pastor": "pastor",
+    "planting": "planting",
+    "race": "race",
+    "racial": "racial",
+    "racism": "racism",
+    "relationships": "relationships",
+    "research": "research",
+    "segregation": "segregation",
+    "video": "video",
+    "worship": "worship"
+  }
+}

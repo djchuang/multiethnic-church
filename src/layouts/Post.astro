@@ -1,0 +1,63 @@
+---
+// Renders one WordPress post or page.
+import type { CollectionEntry } from "astro:content";
+import { render } from "astro:content";
+
+import Layout from "@layouts/Layout.astro";
+import Tag from "@components/Astro/utils/Tag.astro";
+import { categoryName } from "@utils/wp";
+
+interface Props {
+  entry: CollectionEntry<"blog"> | CollectionEntry<"pages">;
+  isPost?: boolean;
+}
+
+const { entry, isPost = false } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const dateText = d.pubDatetime
+  ? d.pubDatetime.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })
+  : "";
+---
+
+<Layout
+  title={d.title}
+  description={d.description}
+  ogImage={d.cover}
+  publishedTime={isPost ? d.pubDatetime?.toISOString() : ""}
+  modifiedTime={isPost ? d.modDatetime?.toISOString() : ""}
+>
+  <section class="mt-0 mb-2">
+    <article class="prose wp-content mx-auto">
+      {
+        isPost && (
+          <p class="text-theme-primary font-mono text-sm mb-6">
+            {dateText}
+            {d.categories.length > 0 && " · "}
+            {d.categories.map((c, i) => (
+              <>
+                {i > 0 && ", "}
+                <a href={`/category/${c}/`}>{categoryName(c)}</a>
+              </>
+            ))}
+          </p>
+        )
+      }
+      {
+        isPost && d.cover && (
+          <img src={d.cover} alt="" class="w-full h-auto max-h-[25rem] object-cover my-4 rounded-theme" loading="lazy" />
+        )
+      }
+
+      <Content />
+
+      {
+        isPost && d.tags.length > 0 && (
+          <div class="flex flex-wrap mt-10">
+            {d.tags.map((t) => <Tag tag={t} size="sm" />)}
+          </div>
+        )
+      }
+    </article>
+  </section>
+</Layout>

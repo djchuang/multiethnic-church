@@ -1,0 +1,13 @@
+---
+import Posts from "@layouts/Posts.astro";
+import { getPosts, wpPage, pageNumbers } from "@utils/wp";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return pageNumbers(posts.length).map((n) => ({ params: { n: String(n) } }));
+}
+const n = Number(Astro.params.n);
+const page = wpPage(await getPosts(), "/blog/", n);
+---
+
+<Posts posts={page.data} page={page} title={`All Articles – Page ${n}`} subtitle="All Articles" />
