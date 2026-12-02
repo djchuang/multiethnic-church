@@ -1,16 +1,12 @@
 ---
-import Posts from "@layouts/Posts.astro";
-import { getPosts, wpPage, categoryName } from "@utils/wp";
-
+import Listing from '../../../layouts/Listing.astro';
+import { getPosts, wpPage, categoryName } from '../../../lib/posts';
 export async function getStaticPaths() {
-  const posts = await getPosts();
-  const slugs = [...new Set(posts.flatMap((p) => p.data.categories))];
-  return slugs.map((cat) => ({ params: { cat } }));
+	const posts = await getPosts();
+	return [...new Set(posts.flatMap((p) => p.data.categories))].map((cat) => ({ params: { cat } }));
 }
 const { cat } = Astro.params;
 const posts = (await getPosts()).filter((p) => p.data.categories.includes(cat));
-const page = wpPage(posts, `/category/${cat}/`, 1);
-const name = categoryName(cat);
 ---
 
-<Posts posts={page.data} page={page} title={name} subtitle={name} />
+<Listing title={`Category: ${categoryName(cat)}`} page={wpPage(posts, `/category/${cat}/`, 1)} />

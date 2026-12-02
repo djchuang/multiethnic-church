@@ -1,24 +1,62 @@
 ---
 // Every WordPress post and page, at its original URL (e.g. /about/, /some-post-slug/).
-import { getCollection } from "astro:content";
-import Post from "@layouts/Post.astro";
-import { getPosts } from "@utils/wp";
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PostTools from '../components/PostTools.astro';
+import ExplainSelection from '../components/ExplainSelection.astro';
+import ReadNext from '../components/ReadNext.astro';
+import Quiz from '../components/Quiz.astro';
+import { getPosts, formatDate, readingTime, tagName, categoryName } from '../lib/posts';
 
 export async function getStaticPaths() {
-  // URLs that have their own route files
-  const CUSTOM = new Set(["/", "/resources/", "/articles/", "/blog/"]);
-  const posts = await getPosts();
-  const pages = await getCollection("pages");
-  const toSlug = (p: string) => p.replace(/^\/|\/$/g, "");
-  return [
-    ...posts.map((entry) => ({ params: { slug: toSlug(entry.data.permalink) }, props: { entry, isPost: true } })),
-    ...pages
-      .filter((entry) => !CUSTOM.has(entry.data.permalink))
-      .map((entry) => ({ params: { slug: toSlug(entry.data.permalink) }, props: { entry, isPost: false } })),
-  ];
+	// These URLs have their own route files.
+	const CUSTOM = new Set(['/', '/resources/', '/articles/', '/blog/']);
+	const toSlug = (p: string) => p.replace(/^\/|\/$/g, '');
+	const posts = await getPosts();
+	const pages = await getCollection('pages');
+	return [
+		...posts.map((entry, i) => ({ params: { slug: toSlug(entry.data.permalink) }, props: { entry, isPost: true, prev: posts[i + 1], next: posts[i - 1] } })),
+		...pages
+			.filter((entry) => !CUSTOM.has(entry.data.permalink))
+			.map((entry) => ({ params: { slug: toSlug(entry.data.permalink) }, props: { entry, isPost: false, prev: undefined, next: undefined } })),
+	];
 }
-
-const { entry, isPost } = Astro.props;
+const { entry, isPost, prev, next } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const ai = { tldr: true, askAuthor: false, translate: true, quiz: false, readNext: true, ...d.ai };
 ---
 
-<Post entry={entry} isPost={isPost} />
+<Base title={d.title} description={d.description} image={d.cover} type={isPost ? 'article' : 'website'} narrow>
+	<article data-pagefind-body>
+		<header class="article-head">
+			<h1>{d.title}</h1>
+			{isPost && (
+				<div class="meta">
+					<time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+					<span>{readingTime(entry.body)} min read</span>
+					{d.categories.map((c) => <a href={`/category/${c}/`}>{categoryName(c)}</a>)}
+					<span class="tags">{d.tags.map((t) => <a class="tag" href={`/tag/${t}/`} style="margin-right:6px">{tagName(t)}</a>)}</span>
+				</div>
+			)}
+			{isPost && <PostTools tldr={ai.tldr} translate={ai.translate} askAuthor={ai.askAuthor} title={d.title} />}
+		</header>
+		{d.takeaways && (
+			<aside class="aside-box no-translate" data-pagefind-ignore>
+				<h3>Key takeaways</h3>
+				<ul>{d.takeaways.map((t) => <li>{t}</li>)}</ul>
+			</aside>
+		)}
+		{isPost && d.cover && <img class="cover" src={d.cover} alt={d.coverAlt || ''} loading="lazy" />}
+		<div class="prose wp-content"><Content /></div>
+	</article>
+	{isPost && <ExplainSelection />}
+	{isPost && ai.quiz && <Quiz />}
+	{isPost && ai.readNext && <ReadNext current={d.permalink} />}
+	{isPost && (
+		<nav class="cells" style="--cols:2;margin:36px 0 48px" aria-label="More posts">
+			<div>{prev ? <><span class="note">Older</span><h3><a href={prev.data.permalink}>{prev.data.title}</a></h3></> : <span class="note">This is the oldest post.</span>}</div>
+			<div>{next ? <><span class="note">Newer</span><h3><a href={next.data.permalink}>{next.data.title}</a></h3></> : <span class="note">This is the newest post.</span>}</div>
+		</nav>
+	)}
+</Base>

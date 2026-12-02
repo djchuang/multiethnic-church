@@ -1,0 +1,16 @@
+---
+// A paginated list of posts: /blog/, /articles/, /category/x/, /tag/x/.
+import Base from './Base.astro';
+import PostList from '../components/PostList.astro';
+import Pager from '../components/Pager.astro';
+import type { Post, WpPage } from '../lib/posts';
+interface Props { title: string; intro?: string; page: WpPage<Post> }
+const { title, intro, page } = Astro.props;
+---
+
+<Base title={page.currentPage > 1 ? `${title} – Page ${page.currentPage}` : title} description={intro || title} narrow>
+	<h1 class="page-title">{title}</h1>
+	{intro && <p class="note" style="margin-bottom:24px">{intro}</p>}
+	<PostList posts={page.data} />
+	<Pager page={page} />
+</Base>

@@ -1,18 +1,14 @@
 ---
-import Posts from "@layouts/Posts.astro";
-import { getPosts, wpPage, pageNumbers, categoryName } from "@utils/wp";
-
+import Listing from '../../../../layouts/Listing.astro';
+import { getPosts, wpPage, pageNumbers, categoryName } from '../../../../lib/posts';
 export async function getStaticPaths() {
-  const posts = await getPosts();
-  const slugs = [...new Set(posts.flatMap((p) => p.data.categories))];
-  return slugs.flatMap((cat) =>
-    pageNumbers(posts.filter((p) => p.data.categories.includes(cat)).length).map((n) => ({ params: { cat, n: String(n) } }))
-  );
+	const posts = await getPosts();
+	return [...new Set(posts.flatMap((p) => p.data.categories))].flatMap((cat) =>
+		pageNumbers(posts.filter((p) => p.data.categories.includes(cat)).length).map((n) => ({ params: { cat, n: String(n) } })),
+	);
 }
 const { cat, n } = Astro.params;
 const posts = (await getPosts()).filter((p) => p.data.categories.includes(cat));
-const page = wpPage(posts, `/category/${cat}/`, Number(n));
-const name = categoryName(cat);
 ---
 
-<Posts posts={page.data} page={page} title={`${name} – Page ${n}`} subtitle={name} />
+<Listing title={`Category: ${categoryName(cat)}`} page={wpPage(posts, `/category/${cat}/`, Number(n))} />

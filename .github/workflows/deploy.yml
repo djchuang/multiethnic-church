@@ -56,6 +56,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # Optional OneTag AI key for the AI reading tools (repo secret ONETAG_KEY).
+          # Public by design: it ends up in the built HTML. Without it the site builds normally.
+          PUBLIC_ONETAG_KEY: ${{ secrets.ONETAG_KEY }}
+          SITE_URL: https://multiethnic.church
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

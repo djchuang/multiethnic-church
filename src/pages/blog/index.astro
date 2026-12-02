@@ -1,7 +1,7 @@
 ---
-import Posts from "@layouts/Posts.astro";
-import { getPosts, wpPage } from "@utils/wp";
-const page = wpPage(await getPosts(), "/blog/", 1);
+import Listing from '../../layouts/Listing.astro';
+import { getPosts, wpPage } from '../../lib/posts';
+const posts = await getPosts();
 ---
 
-<Posts posts={page.data} page={page} title="All Articles" subtitle="All Articles" />
+<Listing title="All Articles" intro={`${posts.length} articles about multiethnic churches.`} page={wpPage(posts, '/blog/', 1)} />

@@ -1,14 +1,7 @@
 ---
-// Was a WordPress "query loop" page showing the latest 10 posts.
-import Posts from "@layouts/Posts.astro";
-import { getPosts, wpPage } from "@utils/wp";
-
-const page = wpPage(await getPosts(), "/blog/", 1);
+// Was a WordPress page listing the latest posts.
+import Listing from '../layouts/Listing.astro';
+import { getPosts, wpPage } from '../lib/posts';
 ---
 
-<Posts
-  posts={page.data}
-  page={page}
-  title="Articles about Multiethnic Churches"
-  subtitle="Articles about Multiethnic Churches"
-/>
+<Listing title="Articles about Multiethnic Churches" page={wpPage(await getPosts(), '/blog/', 1)} />
