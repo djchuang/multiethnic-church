@@ -27,26 +27,32 @@ jobs:
         env:
           WP_ORIGIN: https://multiethnic.church
         run: |
+          is_file() { [ -s "$1" ] && ! head -c 300 "$1" | grep -qi '<!doctype html\|<html'; }
           added=0
           while IFS= read -r path; do
             [ -z "$path" ] && continue
             dest="public${path}"
             [ -f "$dest" ] && continue
             mkdir -p "$(dirname "$dest")"
-            url="${WP_ORIGIN}$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$path")"
-            if curl -fsSL --retry 2 -o "$dest" "$url"; then
-              if head -c 200 "$dest" | grep -qi '<!doctype html\|<html'; then rm -f "$dest"; echo "skip (html) $path";
-              else added=$((added+1)); fi
-            else
-              rm -f "$dest"; echo "missing $path"
-            fi
+            enc="$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$path")"
+            # 1) the live WordPress server, 2) the Internet Archive's copy (raw file via id_)
+            for url in "${WP_ORIGIN}${enc}" \
+                       "https://web.archive.org/web/2020id_/http://multiethnic.church${enc}" \
+                       "https://web.archive.org/web/2016id_/http://multiethnic.church${enc}"; do
+              if curl -fsSL --retry 2 --max-time 60 -o "$dest" "$url" && is_file "$dest"; then
+                added=$((added+1)); echo "got $path from $url"; break
+              fi
+              rm -f "$dest"
+            done
+            [ -f "$dest" ] || echo "not found anywhere: $path"
+            sleep 1
           done < wp-uploads.txt
           echo "fetched $added new files"
           if [ "$added" -gt 0 ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add public/wp-content
-            git commit -m "Add images copied from the WordPress site"
+            git commit -m "Add images copied from the WordPress site / Internet Archive"
             git push
           fi
 
